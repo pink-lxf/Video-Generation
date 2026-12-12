@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: ai-drama-workflow-studio
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: IMAGE_PROVIDER
+        value: zhipu
+      - key: VIDEO_PROVIDER
+        value: zhipu
+      - key: PUBLISH_MODE
+        value: dry_run
+      - key: ZHIPU_API_KEY
+        sync: false

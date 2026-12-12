@@ -793,10 +793,19 @@
           document.getElementById("image_provider").value = "zhipu";
           document.getElementById("video_provider").value = "zhipu";
           const inp = document.getElementById("zhipu_api_key");
-          inp.placeholder = "✅ 已从本地 .env 加载智谱 Key（留空直接使用）";
+          inp.placeholder = "✅ 已从服务端环境变量加载智谱 Key（留空直接使用）";
         }
       } catch (e) {}
-      loadHistory();
+      await loadHistory();
+      // 首次打开自动展示最新一条成品任务，方便面试官零点击直接播放成片
+      if (!currentJobId) {
+        const res = await fetch("/api/jobs");
+        const list = await res.json();
+        if (list.length) {
+          const preferred = list.find(x => x.job_id === "demo_jinka_nixi") || list[0];
+          loadJob(preferred.job_id);
+        }
+      }
     }
 
     initApp();

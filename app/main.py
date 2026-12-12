@@ -21,7 +21,24 @@ JOBS: dict[str, JobSnapshot] = {}
 SUBSCRIBERS: dict[str, list[asyncio.Queue]] = {}
 
 
+def _seed_demo_job_if_empty() -> None:
+    """云端首次启动时，自动将预置的真 AI 演示成品复制到 outputs/，保证面试官打开即看成片。"""
+    import shutil
+    from app.config import BASE_DIR
+
+    seed_dir = BASE_DIR / "demo_seed"
+    if not seed_dir.exists():
+        return
+    for job_folder in seed_dir.iterdir():
+        if not job_folder.is_dir():
+            continue
+        target = OUTPUT_DIR / job_folder.name
+        if not target.exists():
+            shutil.copytree(job_folder, target)
+
+
 def _load_existing_jobs() -> None:
+    _seed_demo_job_if_empty()
     if not OUTPUT_DIR.exists():
         return
     for snap_file in sorted(OUTPUT_DIR.glob("*/snapshot.json"), key=lambda p: p.stat().st_mtime, reverse=True):

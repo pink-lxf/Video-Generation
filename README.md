@@ -43,3 +43,18 @@ Copy-Item .env.example .env
 ```
 
 如需启用 Playwright 真机自动填表，执行 `.\.venv\Scripts\playwright.exe install chromium` 并在 `cookies/{平台名}.json` 放入登录态即可。
+
+## 7×24 小时免费云端部署（一键上线公网 Demo）
+
+仓库已内置 `Dockerfile`（自动安装 Linux 中文字体，兼容 7860 与 `$PORT`）、`render.yaml` 与预置真 AI 成品样例（`demo_seed/demo_jinka_nixi`），打开公网链接即可零等待观看成片。
+
+### 方式一：Render 免费部署（推荐，国内直连较稳）
+1. 登录 [Render](https://dashboard.render.com) → 点击 **New +** → 选择 **Blueprint**（或 **Web Service**）；
+2. 关联本 GitHub 仓库 `pink-lxf/Video-Generation`，Render 会自动识别 `render.yaml` 和 `Dockerfile`；
+3. 在环境变量 `ZHIPU_API_KEY` 填入你的智谱免费 Key（不填也可预览预置成片与零 Key 模式），点击 **Deploy**，约 3 分钟即可获得永久公网 `https://xxx.onrender.com` 链接。
+
+### 方式二：Hugging Face Spaces（免费 Docker 托管）
+1. 登录 [Hugging Face Spaces](https://huggingface.co/spaces) → **Create new Space** → SDK 选择 **Docker** → Blank；
+2. 将本仓库代码推送或同步至 Space，在 Space 的 **Settings → Variables and secrets** 中添加 Secret `ZHIPU_API_KEY`；
+3. 自动构建完成后即可获得永久在线公网地址（默认监听 `7860` 端口）。
+

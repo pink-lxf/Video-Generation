@@ -1,0 +1,426 @@
+{
+  "job_id": "demo_jinka_nixi",
+  "status": "completed",
+  "current_node": "completed",
+  "progress": 100,
+  "request": {
+    "topic": "外卖员在暴雨夜捡到神秘鎏金黑卡，走进奢华餐厅后全场高管瞬间起立鞠躬",
+    "genre": "都市逆袭爽剧",
+    "style": "电影质感写实",
+    "shot_count": 4,
+    "image_provider": "zhipu",
+    "video_provider": "zhipu",
+    "publish_mode": "dry_run",
+    "platforms": [
+      "抖音",
+      "小红书",
+      "B站",
+      "视频号"
+    ],
+    "zhipu_api_key": null,
+    "llm_api_key": null,
+    "llm_base_url": null,
+    "llm_model": null
+  },
+  "script": {
+    "title": "《金卡逆袭》",
+    "genre": "都市奇幻",
+    "visual_style": "cinematic realistic film still",
+    "logline": "外卖员捡到神秘鎏金黑卡，一夜之间成为奢华餐厅的座上宾。",
+    "characters": [
+      {
+        "name": "李晓阳",
+        "role": "主角",
+        "appearance": "male, 25, tall, athletic, short black hair, sharp eyes",
+        "voice": "zh-CN-YunxiNeural"
+      },
+      {
+        "name": "张经理",
+        "role": "餐厅经理",
+        "appearance": "male, 40, slim, gray hair, sharp, confident",
+        "voice": "zh-CN-XiaoyiNeural"
+      },
+      {
+        "name": "王总",
+        "role": "餐厅老板",
+        "appearance": "male, 45, stocky, white hair, charismatic, stern",
+        "voice": "zh-CN-XiaoxiaoNeural"
+      }
+    ],
+    "shots": [
+      {
+        "shot_id": 1,
+        "title": "暴雨夜的外卖",
+        "shot_type": "exterior",
+        "camera_motion": "zoom_in",
+        "visual_desc": "暴雨中的街头，外卖员李晓阳艰难地骑行。",
+        "image_prompt": "A stormy night street scene, a delivery man struggling to ride his bike, cinematic realistic film still, 35mm anamorphic lens, dramatic chiaroscuro lighting, shallow depth of field, ultra detailed, 8k",
+        "speaker": "李晓阳",
+        "dialogue": "这暴雨，今天谁点的外卖？",
+        "emotion": "determined",
+        "duration_sec": 2.98,
+        "image_url": "/outputs/demo_jinka_nixi/images/shot_01.jpg",
+        "image_path": "outputs/demo_jinka_nixi/images/shot_01.jpg",
+        "image_engine": "zhipu:cogview-3-flash(免费真AI)",
+        "audio_path": "outputs/demo_jinka_nixi/audio/shot_01.mp3",
+        "video_url": "/outputs/demo_jinka_nixi/clips/shot_01.mp4",
+        "video_path": "outputs/demo_jinka_nixi/clips/shot_01.mp4",
+        "video_engine": "zhipu:cogvideox-flash(免费真AI视频)"
+      },
+      {
+        "shot_id": 2,
+        "title": "神秘黑卡",
+        "shot_type": "exterior",
+        "camera_motion": "zoom_out",
+        "visual_desc": "李晓阳在暴雨中捡到一张鎏金黑卡。",
+        "image_prompt": "A delivery man finding a mysterious gold card in the rain, cinematic realistic film still, 35mm anamorphic lens, dramatic chiaroscuro lighting, shallow depth of field, ultra detailed, 8k",
+        "speaker": "李晓阳",
+        "dialogue": "这是什么？这可是金卡啊！",
+        "emotion": "surprised",
+        "duration_sec": 3.14,
+        "image_url": "/outputs/demo_jinka_nixi/images/shot_02.jpg",
+        "image_path": "outputs/demo_jinka_nixi/images/shot_02.jpg",
+        "image_engine": "zhipu:cogview-3-flash(免费真AI)",
+        "audio_path": "outputs/demo_jinka_nixi/audio/shot_02.mp3",
+        "video_url": "/outputs/demo_jinka_nixi/clips/shot_02.mp4",
+        "video_path": "outputs/demo_jinka_nixi/clips/shot_02.mp4",
+        "video_engine": "zhipu:cogvideox-flash(免费真AI视频)"
+      },
+      {
+        "shot_id": 3,
+        "title": "奢华餐厅",
+        "shot_type": "interior",
+        "camera_motion": "pan_left",
+        "visual_desc": "李晓阳走进餐厅，全场高管起立鞠躬。",
+        "image_prompt": "A luxurious restaurant, all the executives standing up and bowing to the delivery man, cinematic realistic film still, 35mm anamorphic lens, dramatic chiaroscuro lighting, shallow depth of field, ultra detailed, 8k",
+        "speaker": "张经理",
+        "dialogue": "欢迎李先生，您是我们尊贵的客人。",
+        "emotion": "deferential",
+        "duration_sec": 3.36,
+        "image_url": "/outputs/demo_jinka_nixi/images/shot_03.jpg",
+        "image_path": "outputs/demo_jinka_nixi/images/shot_03.jpg",
+        "image_engine": "zhipu:cogview-3-flash(免费真AI)",
+        "audio_path": "outputs/demo_jinka_nixi/audio/shot_03.mp3",
+        "video_url": "/outputs/demo_jinka_nixi/clips/shot_03.mp4",
+        "video_path": "outputs/demo_jinka_nixi/clips/shot_03.mp4",
+        "video_engine": "zhipu:cogvideox-flash(免费真AI视频)"
+      },
+      {
+        "shot_id": 4,
+        "title": "逆袭的起点",
+        "shot_type": "closeup",
+        "camera_motion": "zoom_in",
+        "visual_desc": "李晓阳坐在豪华包间，眼神坚定。",
+        "image_prompt": "The delivery man sitting in a luxurious private room, his eyes determined, cinematic realistic film still, 35mm anamorphic lens, dramatic chiaroscuro lighting, shallow depth of field, ultra detailed, 8k",
+        "speaker": "李晓阳",
+        "dialogue": "从今天起，我要改变我的命运。",
+        "emotion": "determined",
+        "duration_sec": 3.12,
+        "image_url": "/outputs/demo_jinka_nixi/images/shot_04.jpg",
+        "image_path": "outputs/demo_jinka_nixi/images/shot_04.jpg",
+        "image_engine": "zhipu:cogview-3-flash(免费真AI)",
+        "audio_path": "outputs/demo_jinka_nixi/audio/shot_04.mp3",
+        "video_url": "/outputs/demo_jinka_nixi/clips/shot_04.mp4",
+        "video_path": "outputs/demo_jinka_nixi/clips/shot_04.mp4",
+        "video_engine": "zhipu:cogvideox-flash(免费真AI视频)"
+      }
+    ],
+    "llm_engine": "zhipu:glm-4-flash(免费真LLM)"
+  },
+  "final_video_url": "/outputs/demo_jinka_nixi/final_drama_9x16.mp4",
+  "final_video_path": "outputs/demo_jinka_nixi/final_drama_9x16.mp4",
+  "final_duration_sec": 15.12,
+  "distribution": {
+    "covers": [
+      {
+        "style_name": "抖音/视频号 · 9:16 爽剧爆款封面",
+        "headline": "金卡逆袭",
+        "subheadline": "第1集 · 都市奇幻 · 3秒高能反转",
+        "image_url": "/outputs/demo_jinka_nixi/distribution/cover_douyin_9x16.jpg",
+        "image_path": "outputs/demo_jinka_nixi/distribution/cover_douyin_9x16.jpg"
+      },
+      {
+        "style_name": "小红书 · 3:4 电影感种草封面",
+        "headline": "一口气看完｜金卡逆袭",
+        "subheadline": "AI 短剧全自动工作流实测成片",
+        "image_url": "/outputs/demo_jinka_nixi/distribution/cover_xhs_3x4.jpg",
+        "image_path": "outputs/demo_jinka_nixi/distribution/cover_xhs_3x4.jpg"
+      },
+      {
+        "style_name": "B站 · 16:9 横屏海报封面",
+        "headline": "【AI短剧】金卡逆袭",
+        "subheadline": "剧本→分镜→成片→分发 全链路自动化",
+        "image_url": "/outputs/demo_jinka_nixi/distribution/cover_bilibili_16x9.jpg",
+        "image_path": "outputs/demo_jinka_nixi/distribution/cover_bilibili_16x9.jpg"
+      }
+    ],
+    "video_variants": [
+      {
+        "variant_name": "9:16 竖屏完整成片（含片头片尾+BGM）",
+        "aspect_ratio": "9:16 (720×1280)",
+        "target_platforms": [
+          "抖音",
+          "小红书",
+          "视频号"
+        ],
+        "duration_sec": 15.12,
+        "video_url": "/outputs/demo_jinka_nixi/final_drama_9x16.mp4",
+        "video_path": "outputs/demo_jinka_nixi/final_drama_9x16.mp4"
+      },
+      {
+        "variant_name": "黄金3.5秒钩子切片（投流/预告）",
+        "aspect_ratio": "9:16 (720×1280)",
+        "target_platforms": [
+          "抖音投流",
+          "小红书预告"
+        ],
+        "duration_sec": 3.8,
+        "video_url": "/outputs/demo_jinka_nixi/distribution/variant_hook_3s.mp4",
+        "video_path": "outputs/demo_jinka_nixi/distribution/variant_hook_3s.mp4"
+      },
+      {
+        "variant_name": "16:9 横屏高斯模糊适配版",
+        "aspect_ratio": "16:9 (1280×720)",
+        "target_platforms": [
+          "B站",
+          "西瓜视频",
+          "YouTube"
+        ],
+        "duration_sec": 15.12,
+        "video_url": "/outputs/demo_jinka_nixi/distribution/variant_16x9_bilibili.mp4",
+        "video_path": "outputs/demo_jinka_nixi/distribution/variant_16x9_bilibili.mp4"
+      }
+    ],
+    "platform_copies": [
+      {
+        "platform": "抖音",
+        "titles": [
+          "外卖小哥捡到神秘黑卡！逆袭成奢华餐厅座上宾！",
+          "奇幻逆袭！外卖员变奢华餐厅常客！",
+          "鎏金黑卡之谜！外卖小哥的人生转折！"
+        ],
+        "caption": "他只是一个普通的外卖员，却因为一张神秘的鎏金黑卡，人生轨迹发生了翻天覆地的变化！快来看看他是如何一夜之间成为奢华餐厅的座上宾吧！",
+        "hashtags": [
+          "#外卖逆袭",
+          "#都市奇幻",
+          "#神秘黑卡",
+          "#人生转折"
+        ],
+        "first_comment": "还没看？赶紧点赞+评论+关注，解锁更多精彩剧情！",
+        "best_post_time": "20:00-22:00"
+      },
+      {
+        "platform": "小红书",
+        "titles": [
+          "外卖小哥哥捡到神秘黑卡，生活大逆袭！",
+          "奇幻体验！外卖员如何变身奢华餐厅座上宾？",
+          "都市奇幻故事：鎏金黑卡的秘密"
+        ],
+        "caption": "一个外卖小哥，因为一张神秘的鎏金黑卡，人生从此不同！他的奇幻旅程，你准备好了吗？",
+        "hashtags": [
+          "#外卖小哥哥",
+          "#奇幻故事",
+          "#奢华生活",
+          "#生活逆袭"
+        ],
+        "first_comment": "好奇这位外卖小哥的奇幻旅程？点赞+评论，开启你的探索之旅！",
+        "best_post_time": "18:00-20:00"
+      },
+      {
+        "platform": "B站",
+        "titles": [
+          "【奇幻短剧】外卖员捡神秘鎏金黑卡，逆袭人生！",
+          "都市奇幻！外卖小哥的奢华餐厅之旅！",
+          "鎏金黑卡背后，外卖员的人生转折点"
+        ],
+        "caption": "这个外卖小哥不仅送餐，还能带你进入奇幻都市世界！跟着他一起探索神秘鎏金黑卡的秘密吧！",
+        "hashtags": [
+          "#短剧",
+          "#奇幻故事",
+          "#生活探索",
+          "#人生转折"
+        ],
+        "first_comment": "想看更多奇幻人生故事？快来评论区告诉我你的想法吧！",
+        "best_post_time": "19:00-21:00"
+      },
+      {
+        "platform": "视频号",
+        "titles": [
+          "外卖小哥的奇幻逆袭，鎏金黑卡背后的故事！",
+          "都市奇幻！外卖员变奢华餐厅常客！",
+          "揭秘：神秘鎏金黑卡如何改变人生？"
+        ],
+        "caption": "生活总是充满惊喜！一位外卖小哥，捡到一张神秘鎏金黑卡，从此走上了人生巅峰。他的故事，你绝对不能错过！",
+        "hashtags": [
+          "#生活惊喜",
+          "#都市奇幻",
+          "#人生逆袭",
+          "#神秘事件"
+        ],
+        "first_comment": "想了解更多神秘事件？点赞+转发+关注，和更多朋友一起探索人生奥秘！",
+        "best_post_time": "20:30-21:30"
+      }
+    ]
+  },
+  "publish_records": [
+    {
+      "platform": "抖音",
+      "mode": "dry_run",
+      "status": "simulated",
+      "title_used": "外卖小哥捡到神秘黑卡！逆袭成奢华餐厅座上宾！",
+      "video_variant": "9:16 竖屏完整成片（含片头片尾+BGM）",
+      "cover_used": "抖音/视频号 · 9:16 爽剧爆款封面",
+      "receipt_id": "PUB-抖-115ABAC3",
+      "preview_url": "https://creator.douyin.com/creator-micro/content/upload",
+      "timestamp": "2026-12-12 10:27:10",
+      "detail": "已完成素材匹配与合规校验（标题/标签/封面/视频就绪），Dry-Run 安全模拟入队成功，推荐定时：20:00-22:00。"
+    },
+    {
+      "platform": "小红书",
+      "mode": "dry_run",
+      "status": "simulated",
+      "title_used": "外卖小哥哥捡到神秘黑卡，生活大逆袭！",
+      "video_variant": "9:16 竖屏完整成片（含片头片尾+BGM）",
+      "cover_used": "小红书 · 3:4 电影感种草封面",
+      "receipt_id": "PUB-小-8A6F4509",
+      "preview_url": "https://creator.xiaohongshu.com/publish/publish",
+      "timestamp": "2026-12-12 10:27:10",
+      "detail": "已完成素材匹配与合规校验（标题/标签/封面/视频就绪），Dry-Run 安全模拟入队成功，推荐定时：18:00-20:00。"
+    },
+    {
+      "platform": "B站",
+      "mode": "dry_run",
+      "status": "simulated",
+      "title_used": "【奇幻短剧】外卖员捡神秘鎏金黑卡，逆袭人生！",
+      "video_variant": "16:9 横屏高斯模糊适配版",
+      "cover_used": "B站 · 16:9 横屏海报封面",
+      "receipt_id": "PUB-B-7B3ABB83",
+      "preview_url": "https://member.bilibili.com/platform/upload/video/frame",
+      "timestamp": "2026-12-12 10:27:10",
+      "detail": "已完成素材匹配与合规校验（标题/标签/封面/视频就绪），Dry-Run 安全模拟入队成功，推荐定时：19:00-21:00。"
+    },
+    {
+      "platform": "视频号",
+      "mode": "dry_run",
+      "status": "simulated",
+      "title_used": "外卖小哥的奇幻逆袭，鎏金黑卡背后的故事！",
+      "video_variant": "9:16 竖屏完整成片（含片头片尾+BGM）",
+      "cover_used": "抖音/视频号 · 9:16 爽剧爆款封面",
+      "receipt_id": "PUB-视-EE7204D6",
+      "preview_url": "https://channels.weixin.qq.com/platform/post/create",
+      "timestamp": "2026-12-12 10:27:10",
+      "detail": "已完成素材匹配与合规校验（标题/标签/封面/视频就绪），Dry-Run 安全模拟入队成功，推荐定时：20:30-21:30。"
+    }
+  ],
+  "node_timings": {
+    "script_storyboard": 42.95,
+    "generate_images": 49.99,
+    "voice_and_video": 327.33,
+    "assemble_film": 5.59,
+    "batch_assets": 31.24,
+    "publish_platforms": 0.36
+  },
+  "logs": [
+    {
+      "time": "10:19:33",
+      "node": "queued",
+      "message": "任务已创建，正在启动 LangGraph 两段式工作流..."
+    },
+    {
+      "time": "10:19:33",
+      "node": "script_storyboard",
+      "message": "正在生成短剧剧本、角色一致性卡与分镜 JSON..."
+    },
+    {
+      "time": "10:20:16",
+      "node": "script_storyboard",
+      "message": "剧本与 4 个分镜生成完成（引擎：zhipu:glm-4-flash(免费真LLM)）"
+    },
+    {
+      "time": "10:20:16",
+      "node": "generate_images",
+      "message": "正在生成 4 张 9:16 电影级分镜剧照（引擎：zhipu，防限流错峰调度）..."
+    },
+    {
+      "time": "10:20:32",
+      "node": "generate_images",
+      "message": "分镜 1/4 出图完成（zhipu:cogview-3-flash(免费真AI)）"
+    },
+    {
+      "time": "10:20:43",
+      "node": "generate_images",
+      "message": "分镜 2/4 出图完成（zhipu:cogview-3-flash(免费真AI)）"
+    },
+    {
+      "time": "10:20:53",
+      "node": "generate_images",
+      "message": "分镜 3/4 出图完成（zhipu:cogview-3-flash(免费真AI)）"
+    },
+    {
+      "time": "10:21:06",
+      "node": "generate_images",
+      "message": "分镜 4/4 出图完成（zhipu:cogview-3-flash(免费真AI)）"
+    },
+    {
+      "time": "10:21:06",
+      "node": "generate_images",
+      "message": "全部 4 张分镜剧照生成完成（zhipu:cogview-3-flash(免费真AI)）"
+    },
+    {
+      "time": "10:21:06",
+      "node": "voice_and_video",
+      "message": "正在合成多角色配音（Edge-TTS）与分镜视频（引擎：zhipu）..."
+    },
+    {
+      "time": "10:22:36",
+      "node": "voice_and_video",
+      "message": "镜头 1/4 完成（2.98s · zhipu:cogvideox-flash(免费真AI视频)）"
+    },
+    {
+      "time": "10:23:56",
+      "node": "voice_and_video",
+      "message": "镜头 2/4 完成（3.14s · zhipu:cogvideox-flash(免费真AI视频)）"
+    },
+    {
+      "time": "10:25:22",
+      "node": "voice_and_video",
+      "message": "镜头 3/4 完成（3.36s · zhipu:cogvideox-flash(免费真AI视频)）"
+    },
+    {
+      "time": "10:26:33",
+      "node": "voice_and_video",
+      "message": "镜头 4/4 完成（3.12s · zhipu:cogvideox-flash(免费真AI视频)）"
+    },
+    {
+      "time": "10:26:33",
+      "node": "assemble_film",
+      "message": "正在合成电影片头/片尾、xfade 丝滑转场与氛围 BGM 混音..."
+    },
+    {
+      "time": "10:26:39",
+      "node": "assemble_film",
+      "message": "第一段短剧成片合成完成（含片头片尾 + xfade转场 + BGM 混音，总时长 15.1s）！"
+    },
+    {
+      "time": "10:26:39",
+      "node": "batch_assets",
+      "message": "进入第二段：批量生成 3 套平台专属封面、多规格视频变体与 4 平台差异化文案..."
+    },
+    {
+      "time": "10:27:10",
+      "node": "batch_assets",
+      "message": "素材批量裂变完成：3 套封面 / 3 种视频规格 / 4 平台文案包。"
+    },
+    {
+      "time": "10:27:10",
+      "node": "publish_platforms",
+      "message": "正在执行多平台自动分发（目标：抖音, 小红书, B站, 视频号，模式：dry_run）..."
+    },
+    {
+      "time": "10:27:10",
+      "node": "completed",
+      "message": "全链路执行完成！已生成高质感成片并完成 4 个平台分发任务。"
+    }
+  ],
+  "error": null
+}
