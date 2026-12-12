@@ -1,0 +1,6 @@
+.venv/
+.env
+outputs/
+cookies/
+__pycache__/
+*.pyc

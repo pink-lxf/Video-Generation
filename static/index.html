@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 短剧生产与多平台分发工作流 Studio</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --panel-2: #162033;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 42%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(12px);
+      background: rgba(7, 11, 20, 0.78);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; color: #050816;
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .stack-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12); color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    /* Pipeline Bar */
+    .pipeline-wrap {
+      padding: 16px 28px 8px;
+    }
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+    .node-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      transition: all 0.25s;
+      position: relative;
+    }
+    .node-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .node-card.done {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.07);
+    }
+    .node-stage { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .node-title { font-size: 13px; font-weight: 600; margin-top: 3px; }
+    .node-time { font-size: 11px; color: var(--green); margin-top: 4px; min-height: 14px; }
+
+    /* Main Layout */
+    main {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      padding: 14px 28px 32px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) {
+      main { grid-template-columns: 1fr; }
+      .pipeline-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 6px; }
+    textarea, input, select {
+      width: 100%;
+      background: #090f1d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+    textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .preset-btn {
+      font-size: 11px; padding: 4px 8px; border-radius: 8px; cursor: pointer;
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .platforms-box { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+    .chk {
+      display: flex; align-items: center; gap: 6px; font-size: 12px;
+      background: #090f1d; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+      cursor: pointer; margin: 0;
+    }
+    .chk input { width: auto; }
+    details {
+      margin-top: 12px; background: #090f1d; border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px;
+    }
+    summary { font-size: 12px; color: var(--muted); cursor: pointer; }
+    .btn-primary {
+      width: 100%; margin-top: 16px; padding: 12px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #050816; font-weight: 700; font-size: 14px; cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); font-size: 12px; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Progress & History */
+    .progress-bar {
+      height: 8px; border-radius: 999px; background: #090f1d; overflow: hidden; margin: 10px 0;
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.35s ease;
+    }
+    .history-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 220px; overflow-y: auto; }
+    .history-item {
+      padding: 9px 11px; border-radius: 10px; background: #090f1d;
+      border: 1px solid var(--border); cursor: pointer; font-size: 12px;
+    }
+    .history-item:hover, .history-item.active { border-color: var(--accent); }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: #090f1d; color: var(--muted); font-size: 13px; cursor: pointer; font-weight: 600;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.14); color: var(--accent); border-color: rgba(56, 189, 248, 0.4);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Content Layouts */
+    .hero-result {
+      display: grid; grid-template-columns: 260px 1fr; gap: 20px; margin-bottom: 20px;
+      background: #090f1d; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    }
+    @media (max-width: 780px) { .hero-result { grid-template-columns: 1fr; } }
+    video.phone-video {
+      width: 100%; max-height: 440px; border-radius: 12px; background: #000;
+      border: 1px solid var(--border);
+    }
+    .shots-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px;
+    }
+    .shot-card {
+      background: #090f1d; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .shot-card img { width: 100%; height: 240px; object-fit: cover; display: block; background: #020617; }
+    .shot-body { padding: 10px 12px; font-size: 12px; }
+    .tag {
+      display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 6px;
+      background: rgba(129, 140, 248, 0.18); color: #c7d2fe; margin-right: 4px;
+    }
+    .covers-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-bottom: 18px;
+    }
+    .cover-card {
+      background: #090f1d; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .cover-card img { width: 100%; height: 210px; object-fit: contain; background: #020617; display: block; }
+    .copy-card {
+      background: #090f1d; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .status-badge {
+      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    }
+    .st-simulated { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .st-success { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .st-failed { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
+    .log-box {
+      background: #050811; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; max-height: 300px; overflow-y: auto; font-family: Consolas, monospace; font-size: 12px;
+    }
+    .log-line { margin: 4px 0; color: #cbd5e1; }
+    .log-time { color: var(--accent); margin-right: 8px; }
+    .empty-tip {
+      text-align: center; padding: 48px 20px; color: var(--muted); font-size: 14px;
+      border: 1px dashed var(--border); border-radius: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">AI</div>
+      <div>
+        <h1>AI 短剧生产 × 多平台内容分发工作流 Studio</h1>
+        <p>第一段：剧本→分镜→图片→配音运镜→成片 ｜ 第二段：封面/多规格视频/文案批量裂变→多平台自动发布</p>
+      </div>
+    </div>
+    <div class="stack-pills">
+      <span class="pill">LangGraph 状态机</span>
+      <span class="pill">FastAPI + SSE</span>
+      <span class="pill">Edge-TTS + FFmpeg</span>
+      <span class="pill">Playwright 自动发布</span>
+    </div>
+  </header>
+
+  <section class="pipeline-wrap">
+    <div class="pipeline-grid" id="pipelineNodes">
+      <div class="node-card" data-node="script_storyboard">
+        <div class="node-stage">第一段 · 节点 1</div>
+        <div class="node-title">剧本与分镜 JSON</div>
+        <div class="node-time" id="t-script_storyboard">等待执行</div>
+      </div>
+      <div class="node-card" data-node="generate_images">
+        <div class="node-stage">第一段 · 节点 2</div>
+        <div class="node-title">并发分镜出图</div>
+        <div class="node-time" id="t-generate_images">等待执行</div>
+      </div>
+      <div class="node-card" data-node="voice_and_video">
+        <div class="node-stage">第一段 · 节点 3</div>
+        <div class="node-title">配音与动态视频</div>
+        <div class="node-time" id="t-voice_and_video">等待执行</div>
+      </div>
+      <div class="node-card" data-node="assemble_film">
+        <div class="node-stage">第一段 · 节点 4</div>
+        <div class="node-title">FFmpeg 合成成片</div>
+        <div class="node-time" id="t-assemble_film">等待执行</div>
+      </div>
+      <div class="node-card" data-node="batch_assets">
+        <div class="node-stage">第二段 · 节点 5</div>
+        <div class="node-title">分发素材批量裂变</div>
+        <div class="node-time" id="t-batch_assets">等待执行</div>
+      </div>
+      <div class="node-card" data-node="publish_platforms">
+        <div class="node-stage">第二段 · 节点 6</div>
+        <div class="node-title">多平台自动发布</div>
+        <div class="node-time" id="t-publish_platforms">等待执行</div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- 左侧控制面板 -->
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card">
+        <h2>
+          <span>新建工作流任务</span>
+          <span style="font-size:11px; color:var(--green);">零 Key 开箱即跑</span>
+        </h2>
+
+        <label>短剧创意 / 题材一句话</label>
+        <textarea id="topic" rows="3">外卖员捡到千亿集团继承人黑卡，反手买下刁难他的网红餐厅</textarea>
+        <div class="presets">
+          <button class="preset-btn" onclick="setPreset(0)">都市逆袭爽剧</button>
+          <button class="preset-btn" onclick="setPreset(1)">悬疑时间循环</button>
+          <button class="preset-btn" onclick="setPreset(2)">赛博觉醒反击</button>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>短剧题材</label>
+            <select id="genre">
+              <option value="都市逆袭爽剧">都市逆袭爽剧</option>
+              <option value="悬疑反转短剧">悬疑反转短剧</option>
+              <option value="科幻脑洞漫剧">科幻脑洞漫剧</option>
+              <option value="国风权谋古装">国风权谋古装</option>
+            </select>
+          </div>
+          <div>
+            <label>画面风格</label>
+            <select id="style">
+              <option value="电影质感写实">电影质感写实</option>
+              <option value="赛博朋克霓虹">赛博朋克霓虹</option>
+              <option value="国风古装唯美">国风古装唯美</option>
+              <option value="二次元热血漫剧">二次元热血漫剧</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>分镜数量</label>
+            <select id="shot_count">
+              <option value="4" selected>4 镜头（约 16 秒，演示推荐）</option>
+              <option value="3">3 镜头（极速 12 秒）</option>
+              <option value="5">5 镜头（约 20 秒）</option>
+            </select>
+          </div>
+          <div>
+            <label>生图引擎</label>
+            <select id="image_provider">
+              <option value="pollinations" selected>Pollinations 免费 Flux（错峰重试）</option>
+              <option value="zhipu">智谱 CogView-3-Flash（免费真剧照）</option>
+              <option value="local">本地电影分镜引擎（离线极速）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>视频生成引擎</label>
+            <select id="video_provider">
+              <option value="kenburns" selected>FFmpeg 电影运镜+BGM+转场（零成本）</option>
+              <option value="zhipu">智谱 CogVideoX-Flash（免费真AI动态视频）</option>
+              <option value="kling">可灵 Kling Adapter（预留）</option>
+              <option value="wanx">通义万相 Wanx Adapter（预留）</option>
+            </select>
+          </div>
+          <div>
+            <label>多平台发布模式</label>
+            <select id="publish_mode">
+              <option value="dry_run" selected>Dry-Run 安全模拟回执</option>
+              <option value="playwright">Playwright 浏览器自动化</option>
+            </select>
+          </div>
+        </div>
+
+        <label>目标分发平台</label>
+        <div class="platforms-box">
+          <label class="chk"><input type="checkbox" value="抖音" checked /> 抖音（9:16）</label>
+          <label class="chk"><input type="checkbox" value="小红书" checked /> 小红书（3:4/9:16）</label>
+          <label class="chk"><input type="checkbox" value="B站" checked /> B站（16:9 横屏）</label>
+          <label class="chk"><input type="checkbox" value="视频号" checked /> 视频号（9:16）</label>
+        </div>
+
+        <div style="margin-top:12px; padding:10px 12px; border-radius:10px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28);">
+          <div style="font-size:12px; font-weight:700; color:var(--accent); margin-bottom:4px;">
+            🚀 推荐：填 1 个智谱免费 Key（open.bigmodel.cn）
+          </div>
+          <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">
+            自动解锁 GLM-4-Flash 真剧本 + CogView-3-Flash 高清剧照 + CogVideoX-Flash 真 AI 动态视频（人物真会动）
+          </div>
+          <input id="zhipu_api_key" type="password" placeholder="粘贴智谱 API Key（留空则走免费无Key模式）" oninput="onZhipuKeyInput(this.value)" />
+        </div>
+
+        <details>
+          <summary>高级：其他 OpenAI 兼容 LLM Key（DeepSeek / 硅基流动等）</summary>
+          <label>API Base URL</label>
+          <input id="llm_base_url" placeholder="https://api.siliconflow.cn/v1" />
+          <label>API Key</label>
+          <input id="llm_api_key" type="password" placeholder="sk-..." />
+          <label>模型名称</label>
+          <input id="llm_model" placeholder="Qwen/Qwen2.5-7B-Instruct" />
+        </details>
+
+        <button class="btn-primary" id="runBtn" onclick="startWorkflow()">一键运行两段式 AI 工作流</button>
+
+        <div style="margin-top:12px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);">
+            <span id="statusText">就绪，等待启动</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span>历史任务记录</span><button class="btn-sm" onclick="loadHistory()">刷新</button></h2>
+        <div class="history-list" id="historyList">
+          <div style="font-size:12px; color:var(--muted);">暂无历史任务</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧结果展示区 -->
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('film', this)">1. 短剧成片与分镜</button>
+        <button class="tab-btn" onclick="switchTab('assets', this)">2. 批量分发素材包</button>
+        <button class="tab-btn" onclick="switchTab('publish', this)">3. 多平台发布看板</button>
+        <button class="tab-btn" onclick="switchTab('arch', this)">4. 执行日志与自研架构</button>
+      </div>
+
+      <div id="tab-film" class="tab-pane active">
+        <div class="empty-tip">点击左侧「一键运行两段式 AI 工作流」，或选择历史任务查看成片与分镜。</div>
+      </div>
+
+      <div id="tab-assets" class="tab-pane">
+        <div class="empty-tip">完成第一段成片后，将自动生成 3 套平台封面、3 种规格视频变体与 4 平台差异化文案。</div>
+      </div>
+
+      <div id="tab-publish" class="tab-pane">
+        <div class="empty-tip">素材裂变完成后，将自动执行多平台素材路由、校验与发布回执记录。</div>
+      </div>
+
+      <div id="tab-arch" class="tab-pane">
+        <h3 style="margin-top:0; font-size:14px;">实时执行日志（SSE 流式推送）</h3>
+        <div class="log-box" id="logBox">等待任务启动...</div>
+
+        <h3 style="margin-top:18px; font-size:14px;">每段模型/工具选型与「自研工程边界」说明（面试速览）</h3>
+        <table>
+          <thead>
+            <tr><th>阶段 / 节点</th><th>第三方模型 / 开源工具</th><th>我个人从零搭建的自研部分</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>剧本与分镜</b></td>
+              <td>OpenAI 兼容 LLM（Qwen / DeepSeek）+ 内置兜底模板</td>
+              <td>Pydantic 强约束分镜 Schema、角色外貌锚点注入、JSON 提取与失败重试</td>
+            </tr>
+            <tr>
+              <td><b>分镜生图</b></td>
+              <td>Pollinations 免费 Flux API（可扩展硅基流动/万相）</td>
+              <td>并发拉图调度器、9:16 规格规范化、外网超时自动降级电影分镜渲染器</td>
+            </tr>
+            <tr>
+              <td><b>配音与视频</b></td>
+              <td>Edge-TTS 神经语音 + imageio-ffmpeg（预留可灵/万相 Adapter）</td>
+              <td>多角色音色路由、Pillow 透明底中文字幕层渲染（避 Windows 转义坑）、4 种动态运镜合成</td>
+            </tr>
+            <tr>
+              <td><b>素材批量裂变</b></td>
+              <td>FFmpeg 滤镜 + Pillow 图像合成 + LLM 文案生成</td>
+              <td>自动抽关键帧批量生成 3 套平台封面、自动裁切 3.5s 钩子切片与 16:9 横屏高斯模糊版、4 平台文案包</td>
+            </tr>
+            <tr>
+              <td><b>多平台发布</b></td>
+              <td>Playwright 浏览器自动化框架</td>
+              <td>BasePlatformPublisher 抽象与 4 平台适配器、按平台自动匹配视频比例与封面、Dry-Run/真机双模式与回执看板</td>
+            </tr>
+            <tr>
+              <td><b>全链路编排</b></td>
+              <td>LangGraph + FastAPI</td>
+              <td>两段 6 节点 StateGraph 状态机、MemorySaver 检查点、SSE 实时进度推送与全产物落盘回放</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const PRESETS = [
+      { topic: "外卖员捡到千亿集团继承人黑卡，反手买下刁难他的网红餐厅", genre: "都市逆袭爽剧", style: "电影质感写实" },
+      { topic: "深夜电梯停在不存在的13层，女孩发现手机里收到十年前自己发来的求救短信", genre: "悬疑反转短剧", style: "电影质感写实" },
+      { topic: "2099年濒临报废的清洁机器人觉醒自我意识，在雨夜黑进财团主机改写全城规则", genre: "科幻脑洞漫剧", style: "赛博朋克霓虹" },
+    ];
+    let currentJobId = null;
+    let evtSource = null;
+
+    function setPreset(i) {
+      document.getElementById("topic").value = PRESETS[i].topic;
+      document.getElementById("genre").value = PRESETS[i].genre;
+      document.getElementById("style").value = PRESETS[i].style;
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function onZhipuKeyInput(val) {
+      if (val && val.trim().length > 10) {
+        document.getElementById("image_provider").value = "zhipu";
+        document.getElementById("video_provider").value = "zhipu";
+      }
+    }
+
+    async function startWorkflow() {
+      const btn = document.getElementById("runBtn");
+      btn.disabled = true;
+      const platforms = Array.from(document.querySelectorAll(".platforms-box input:checked")).map(x => x.value);
+      const payload = {
+        topic: document.getElementById("topic").value.trim(),
+        genre: document.getElementById("genre").value,
+        style: document.getElementById("style").value,
+        shot_count: parseInt(document.getElementById("shot_count").value, 10),
+        image_provider: document.getElementById("image_provider").value,
+        video_provider: document.getElementById("video_provider").value,
+        publish_mode: document.getElementById("publish_mode").value,
+        platforms: platforms.length ? platforms : ["抖音", "小红书", "B站", "视频号"],
+        zhipu_api_key: document.getElementById("zhipu_api_key").value.trim() || null,
+        llm_api_key: document.getElementById("llm_api_key").value.trim() || null,
+        llm_base_url: document.getElementById("llm_base_url").value.trim() || null,
+        llm_model: document.getElementById("llm_model").value.trim() || null,
+      };
+
+      try {
+        const res = await fetch("/api/jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const job = await res.json();
+        currentJobId = job.job_id;
+        renderJob(job);
+        subscribeJob(job.job_id);
+        loadHistory();
+      } catch (e) {
+        alert("启动任务失败: " + e);
+        btn.disabled = false;
+      }
+    }
+
+    function subscribeJob(jobId) {
+      if (evtSource) evtSource.close();
+      evtSource = new EventSource(`/api/jobs/${jobId}/events`);
+      evtSource.onmessage = (ev) => {
+        const job = JSON.parse(ev.data);
+        renderJob(job);
+        if (job.status === "completed" || job.status === "failed") {
+          evtSource.close();
+          document.getElementById("runBtn").disabled = false;
+          loadHistory();
+        }
+      };
+      evtSource.onerror = () => {
+        evtSource.close();
+        document.getElementById("runBtn").disabled = false;
+      };
+    }
+
+    async function loadJob(jobId) {
+      currentJobId = jobId;
+      const res = await fetch(`/api/jobs/${jobId}`);
+      const job = await res.json();
+      renderJob(job);
+      if (job.status === "running") subscribeJob(jobId);
+      loadHistory();
+    }
+
+    async function loadHistory() {
+      const res = await fetch("/api/jobs");
+      const list = await res.json();
+      const box = document.getElementById("historyList");
+      if (!list.length) {
+        box.innerHTML = `<div style="font-size:12px; color:var(--muted);">暂无历史任务</div>`;
+        return;
+      }
+      box.innerHTML = list.map(j => `
+        <div class="history-item ${j.job_id === currentJobId ? 'active' : ''}" onclick="loadJob('${j.job_id}')">
+          <div style="display:flex; justify-content:space-between; font-weight:600;">
+            <span>${j.title || j.job_id}</span>
+            <span style="color:${j.status === 'completed' ? 'var(--green)' : j.status === 'failed' ? 'var(--rose)' : 'var(--accent)'}">${j.status}</span>
+          </div>
+          <div style="color:var(--muted); margin-top:3px; font-size:11px;">ID: ${j.job_id} · ${j.final_duration_sec ? j.final_duration_sec + 's' : j.progress + '%'}</div>
+        </div>
+      `).join("");
+    }
+
+    async function triggerRepublish(mode) {
+      if (!currentJobId) return;
+      const platforms = Array.from(document.querySelectorAll(".platforms-box input:checked")).map(x => x.value);
+      const res = await fetch(`/api/jobs/${currentJobId}/republish`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ platforms: platforms.length ? platforms : ["抖音", "小红书", "B站", "视频号"], mode }),
+      });
+      const job = await res.json();
+      renderJob(job);
+    }
+
+    function renderJob(job) {
+      // Progress
+      document.getElementById("progressFill").style.width = `${job.progress || 0}%`;
+      document.getElementById("progressPct").textContent = `${job.progress || 0}%`;
+      const lastLog = job.logs && job.logs.length ? job.logs[job.logs.length - 1].message : "";
+      document.getElementById("statusText").textContent = lastLog || job.status;
+
+      // Pipeline Nodes
+      const order = ["script_storyboard", "generate_images", "voice_and_video", "assemble_film", "batch_assets", "publish_platforms"];
+      const timings = job.node_timings || {};
+      order.forEach(node => {
+        const card = document.querySelector(`.node-card[data-node="${node}"]`);
+        const tEl = document.getElementById(`t-${node}`);
+        card.classList.remove("active", "done");
+        if (timings[node] !== undefined) {
+          card.classList.add("done");
+          tEl.textContent = `完成 · ${timings[node]}s`;
+        } else if (job.current_node === node && job.status === "running") {
+          card.classList.add("active");
+          tEl.textContent = "执行中...";
+        } else {
+          tEl.textContent = "等待执行";
+        }
+      });
+
+      // Logs
+      document.getElementById("logBox").innerHTML = (job.logs || []).map(l =>
+        `<div class="log-line"><span class="log-time">[${l.time}]</span><b>[${l.node}]</b> ${l.message}</div>`
+      ).join("") || "暂无日志";
+
+      // Tab 1: Film & Storyboard
+      const filmPane = document.getElementById("tab-film");
+      if (job.script) {
+        const s = job.script;
+        const heroHtml = `
+          <div class="hero-result">
+            <div>
+              ${job.final_video_url
+                ? `<video class="phone-video" controls src="${job.final_video_url}"></video>
+                   <div style="margin-top:8px; display:flex; gap:8px;">
+                     <a class="btn-sm" href="${job.final_video_url}" download>下载 9:16 成片</a>
+                   </div>`
+                : `<div class="empty-tip" style="padding:80px 12px;">成片合成中...</div>`}
+            </div>
+            <div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <h2 style="margin:0; font-size:20px;">${s.title}</h2>
+                <span class="pill">${s.genre}</span>
+                <span class="pill" style="color:var(--green); border-color:rgba(34,197,94,0.35); background:rgba(34,197,94,0.1);">${s.llm_engine}</span>
+              </div>
+              <p style="color:#cbd5e1; font-size:13px; line-height:1.6;">${s.logline}</p>
+              <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+                <b>全局画风锚点：</b>${s.visual_style}
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                ${(s.characters || []).map(c => `<span class="tag">${c.name}（${c.role} · ${c.voice}）</span>`).join("")}
+              </div>
+              ${job.final_duration_sec ? `<div style="font-size:12px; color:var(--green);">成片总时长：${job.final_duration_sec} 秒 ｜ 分镜数：${s.shots.length}</div>` : ""}
+            </div>
+          </div>
+        `;
+        const shotsHtml = `
+          <h3 style="margin:0 0 12px; font-size:14px;">分镜画廊与单镜头预览（剧本 → 分镜 → 图 → 配音运镜视频）</h3>
+          <div class="shots-grid">
+            ${s.shots.map(sh => `
+              <div class="shot-card">
+                ${sh.image_url ? `<img src="${sh.image_url}" alt="shot ${sh.shot_id}" />` : `<div style="height:240px; display:grid; place-items:center; color:var(--muted);">出图中...</div>`}
+                <div class="shot-body">
+                  <div style="font-weight:700; margin-bottom:4px;">#${sh.shot_id} ${sh.title}</div>
+                  <div style="margin-bottom:6px;">
+                    <span class="tag">${sh.shot_type}</span>
+                    <span class="tag">${sh.camera_motion}</span>
+                    <span class="tag">${sh.duration_sec}s</span>
+                  </div>
+                  <div style="color:#f8fafc; margin-bottom:6px;">「${sh.speaker}」${sh.dialogue}</div>
+                  <div style="color:var(--muted); font-size:11px; margin-bottom:6px;">引擎：${sh.image_engine || '-'} / ${sh.video_engine || '-'}</div>
+                  ${sh.video_url ? `<a class="btn-sm" href="${sh.video_url}" target="_blank">播放单镜头 MP4</a>` : ""}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+        filmPane.innerHTML = heroHtml + shotsHtml;
+      }
+
+      // Tab 2: Batch Distribution Assets
+      const assetsPane = document.getElementById("tab-assets");
+      if (job.distribution) {
+        const d = job.distribution;
+        assetsPane.innerHTML = `
+          <h3 style="margin-top:0; font-size:14px;">批量生成的 3 套平台专属封面</h3>
+          <div class="covers-grid">
+            ${d.covers.map(c => `
+              <div class="cover-card">
+                <img src="${c.image_url}" />
+                <div class="shot-body">
+                  <div style="font-weight:700;">${c.style_name}</div>
+                  <div style="color:var(--muted); margin:4px 0;">${c.subheadline}</div>
+                  <a class="btn-sm" href="${c.image_url}" download>下载封面</a>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <h3 style="font-size:14px;">批量衍生的多规格视频素材（竖屏完整版 / 3.5s 钩子切片 / 16:9 横屏版）</h3>
+          <div class="covers-grid">
+            ${d.video_variants.map(v => `
+              <div class="cover-card">
+                <video controls src="${v.video_url}" style="width:100%; height:200px; background:#000;"></video>
+                <div class="shot-body">
+                  <div style="font-weight:700;">${v.variant_name}</div>
+                  <div style="color:var(--muted); margin:4px 0;">${v.aspect_ratio} · ${v.duration_sec}s</div>
+                  <div style="margin-bottom:6px;">${v.target_platforms.map(p => `<span class="tag">${p}</span>`).join("")}</div>
+                  <a class="btn-sm" href="${v.video_url}" download>下载该规格</a>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <h3 style="font-size:14px;">多平台差异化爆款文案包</h3>
+          ${d.platform_copies.map(cp => `
+            <div class="copy-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <b style="color:var(--accent); font-size:14px;">${cp.platform}</b>
+                <span style="font-size:11px; color:var(--muted);">推荐发布时间：${cp.best_post_time}</span>
+              </div>
+              <div style="font-size:12px; margin-bottom:6px;"><b>候选爆款标题：</b><br/>${cp.titles.map((t, i) => `${i+1}. ${t}`).join("<br/>")}</div>
+              <div style="font-size:12px; color:#cbd5e1; margin-bottom:6px; white-space:pre-line;"><b>正文：</b>${cp.caption}</div>
+              <div style="margin-bottom:6px;">${cp.hashtags.map(h => `<span class="tag">#${h}</span>`).join("")}</div>
+              <div style="font-size:12px; color:var(--amber);"><b>置顶首评引导：</b>${cp.first_comment}</div>
+            </div>
+          `).join("")}
+        `;
+      }
+
+      // Tab 3: Multi-Platform Publish Board
+      const pubPane = document.getElementById("tab-publish");
+      if (job.publish_records && job.publish_records.length) {
+        pubPane.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+            <div>
+              <h3 style="margin:0; font-size:15px;">多平台自动发布任务看板</h3>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">已按平台规则自动路由视频比例（如 B 站自动匹配 16:9 横屏版与横版海报封面）</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-sm" onclick="triggerRepublish('dry_run')">重新执行 Dry-Run 校验</button>
+              <button class="btn-sm" onclick="triggerRepublish('playwright')">触发 Playwright 自动化发布</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>平台</th>
+                <th>状态 / 模式</th>
+                <th>自动匹配素材</th>
+                <th>发布标题与回执</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${job.publish_records.map(r => `
+                <tr>
+                  <td><b>${r.platform}</b><div style="font-size:11px; color:var(--muted);">${r.timestamp}</div></td>
+                  <td>
+                    <span class="status-badge st-${r.status}">${r.status}</span>
+                    <div style="font-size:11px; color:var(--muted); margin-top:4px;">${r.mode}</div>
+                  </td>
+                  <td>
+                    <div>视频：${r.video_variant}</div>
+                    <div style="color:var(--muted); margin-top:3px;">封面：${r.cover_used}</div>
+                  </td>
+                  <td>
+                    <div><b>${r.title_used}</b></div>
+                    <div style="color:var(--accent); font-family:Consolas,monospace; margin:3px 0;">回执 ID: ${r.receipt_id}</div>
+                    <div style="color:var(--muted);">${r.detail}</div>
+                  </td>
+                  <td><a class="btn-sm" href="${r.preview_url}" target="_blank">创作者后台</a></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    async function initApp() {
+      try {
+        const res = await fetch("/api/health");
+        const h = await res.json();
+        if (h.zhipu_configured) {
+          document.getElementById("image_provider").value = "zhipu";
+          document.getElementById("video_provider").value = "zhipu";
+          const inp = document.getElementById("zhipu_api_key");
+          inp.placeholder = "✅ 已从本地 .env 加载智谱 Key（留空直接使用）";
+        }
+      } catch (e) {}
+      loadHistory();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
